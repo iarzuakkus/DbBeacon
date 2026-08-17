@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import settings
+from app.core.database import engine
 from app.core.logging import configure_logging, get_logger
 
 
@@ -20,7 +21,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         "dbbeacon-api",
         settings.APP_ENV,
     )
-    yield
+    try:
+        yield
+    finally:
+        await engine.dispose()
+        logger.info("Database engine disposed")
 
 
 app = FastAPI(

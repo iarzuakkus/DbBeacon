@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     APP_DEBUG: bool = True
     API_V1_PREFIX: str = "/api/v1"
     FRONTEND_URL: str = "http://localhost:3000"
+    DATABASE_URL: str
 
     model_config = SettingsConfigDict(
         env_file=PROJECT_ROOT / ".env",
