@@ -93,8 +93,25 @@ alembic current
 alembic history
 ```
 
-No migration revision is included at this stage. After application models are
-introduced, a revision can be generated with:
+The first business model is `User`. It stores identity and status fields, while
+the `hashed_password` column makes the intended storage boundary explicit.
+Plain-text passwords must never be stored. Password hashing will be implemented
+with the authentication layer in a later stage.
+
+The initial migration creates the `users` table. Apply it with:
+
+```bash
+alembic upgrade head
+```
+
+Check migration state with:
+
+```bash
+alembic current
+alembic history
+```
+
+After future model changes, generate a new revision with:
 
 ```bash
 alembic revision --autogenerate -m "migration description"
