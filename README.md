@@ -6,8 +6,9 @@ PostgreSQL monitoring and AI-assisted incident analysis platform.
 
 ## Current status
 
-The FastAPI backend foundation is ready. Database, monitoring, incident analysis,
-AI, frontend, and deployment features will be added in later stages.
+The FastAPI backend, internal PostgreSQL connection, user model, and JWT
+authentication foundation are ready. Monitoring, incident analysis, AI,
+frontend, and deployment features will be added in later stages.
 
 ## Backend setup
 
@@ -95,8 +96,8 @@ alembic history
 
 The first business model is `User`. It stores identity and status fields, while
 the `hashed_password` column makes the intended storage boundary explicit.
-Plain-text passwords must never be stored. Password hashing will be implemented
-with the authentication layer in a later stage.
+Plain-text passwords are never stored; registration hashes passwords with
+Argon2 before persistence.
 
 The initial migration creates the `users` table. Apply it with:
 
@@ -116,3 +117,52 @@ After future model changes, generate a new revision with:
 ```bash
 alembic revision --autogenerate -m "migration description"
 ```
+
+## Authentication
+
+DbBeacon supports registration, JSON-based login, and access to the current
+user profile with a bearer access token. Passwords are hashed with Argon2 and
+are never returned by the API or stored as plain text.
+
+Define these settings in the untracked root `.env` file:
+
+```env
+JWT_SECRET_KEY=replace_with_your_own_secure_random_value
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+```
+
+Register a user:
+
+```http
+POST /api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "secure-password",
+  "full_name": "Example User"
+}
+```
+
+Log in with a JSON request body:
+
+```http
+POST /api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "secure-password"
+}
+```
+
+The login response contains an access token with a 30-minute default lifetime.
+Use it to retrieve the current profile:
+
+```http
+GET /api/v1/auth/me
+Authorization: Bearer <access-token>
+```
+
+The documentation intentionally contains no real JWT secret or token.
